@@ -32,3 +32,102 @@ CREATE TABLE IF NOT EXISTS despesas(
 
     finally:
         conexao.close()
+
+
+def inserir_despesa(desc: str, valor:float, categ: str, data: str, nome_db: str = 'banco.db') -> int:
+    conexao = conectar_banco(nome_db)
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute('''
+INSERT INTO despesas (descricao, valor, categoria, data)
+VALUES (?, ?, ?, ?);
+''', (desc, valor, categ, data))
+        conexao.commit()
+        return cursor.lastrowid
+
+    except sqlite3.Error as e:
+        conexao.rollback()
+        raise RuntimeError('Falha ao inserir despesa no banco.') from e
+
+    finally:
+        conexao.close()
+
+
+def listar_despesas(nome_db: str = 'banco.db') -> list[dict]:
+    conexao = conectar_banco(nome_db)
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute('''
+SELECT * FROM despesas
+ORDER BY data DESC, id DESC;
+        ''')
+        linhas = cursor.fetchall()
+        return [dict(linha) for linha in linhas]
+
+    except sqlite3.Error as e:
+        raise RuntimeError('Falha ao listar as despesas no banco.') from e
+
+    finally:
+        conexao.close()
+
+
+def busar_despesas_por_id(despsa_id:int, nome_db: str = 'banco.db') -> dict | None:
+    conexao = conectar_banco(nome_db)
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute('''
+SELECT * FROM despesas
+WHERE ID = ?;
+''', (despsa_id,))
+        linha = cursor.fetchone()
+        return dict(linha) if linha is not None else None
+
+    except sqlite3.Error as e:
+        raise RuntimeError('Falha ao Bsucar a despesa por ID.') from e
+
+    finally:
+        conexao.close()
+
+
+def atualizar_despesa(despesa_id: int, desc: str, valor: float, categ: str, data: str, nome_db: str = 'banco.db') -> bool:
+    conexao = conectar_banco(nome_db)
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute('''
+UPDATE despesas
+SET descricao = ?, valor = ?, categoria = ?, data = ?
+WHERE id = ?;
+''', (desc, valor, categ, data, despesa_id))
+        conexao.commit()
+        return cursor.rowcount > 0
+
+    except sqlite3.Error as e:
+        conexao.rollback()
+        raise RuntimeError('Falha ao atualizar a despesa no banco.') from e
+
+    finally:
+        conexao.close()
+
+
+def deletar_despesa(despesa_id: int, nome_db:str = 'banco.db') -> bool:
+    conexao = conectar_banco(nome_db)
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute('''
+DELETE FROM despesas
+WHERE id = ?;
+''', (despesa_id,))
+        conexao.commit()
+        return cursor.rowcount > 0
+
+    except sqlite3.Error as e:
+        conexao.rollback()
+        raise RuntimeError('Falha ao deletar a despesa no banco.') from e
+
+    finally:
+        conexao.close()
