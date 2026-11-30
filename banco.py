@@ -11,8 +11,8 @@ def conectar_banco(nome_db='banco.db'):
         raise RuntimeError('Falha ao conectar ao banco de dados') from e
 
 
-def criar_tabela_despesas():
-    conexao = conectar_banco()
+def criar_tabela_despesas(nome_db: str = 'banco.db'):
+    conexao = conectar_banco(nome_db)
 
     try:
         cursor = conexao.cursor()
@@ -73,7 +73,7 @@ ORDER BY data DESC, id DESC;
         conexao.close()
 
 
-def busar_despesas_por_id(despsa_id:int, nome_db: str = 'banco.db') -> dict | None:
+def busar_despesas_por_id(despesa_id:int, nome_db: str = 'banco.db') -> dict | None:
     conexao = conectar_banco(nome_db)
 
     try:
@@ -81,7 +81,7 @@ def busar_despesas_por_id(despsa_id:int, nome_db: str = 'banco.db') -> dict | No
         cursor.execute('''
 SELECT * FROM despesas
 WHERE ID = ?;
-''', (despsa_id,))
+''', (despesa_id,))
         linha = cursor.fetchone()
         return dict(linha) if linha is not None else None
 
@@ -131,3 +131,4 @@ WHERE id = ?;
 
     finally:
         conexao.close()
+
