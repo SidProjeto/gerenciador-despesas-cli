@@ -99,18 +99,18 @@ def resumo_estatistico(nome_db: str = "banco.db"):
         }
 
     total = 0.0
-    maior_despesa = despesas[0]
-    menor_despesa = despesas[0]
+    maior_valor = float(despesas[0]['valor'])
+    menor_valor = float(despesas[0]['valor'])
 
     for despesa in despesas:
         valor = float(despesa["valor"])
         total += valor
 
-        if valor > float(maior_despesa["valor"]):
-            maior_despesa = despesa
+        if valor > maior_valor:
+            maior_valor = valor
 
-        if valor < float(menor_despesa["valor"]):
-            menor_despesa = despesa
+        if valor < menor_valor:
+            menor_valor = valor
 
     quantidade = len(despesas)
     media = total / quantidade
@@ -119,9 +119,6 @@ def resumo_estatistico(nome_db: str = "banco.db"):
         "quantidade": quantidade,
         "total": round(total, 2),
         "media": round(media, 2),
-        "maior": maior_despesa,
-        "menor": menor_despesa,
+        "maior": round(maior_valor, 2),
+        "menor": round(menor_valor, 2),
     }
-
-
-print(resumo_estatistico())
