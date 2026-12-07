@@ -73,7 +73,7 @@ ORDER BY data DESC, id DESC;
         conexao.close()
 
 
-def busar_despesas_por_id(despesa_id:int, nome_db: str = 'banco.db') -> dict | None:
+def buscar_despesa_por_id(despesa_id:int, nome_db: str = 'banco.db') -> dict | None:
     conexao = conectar_banco(nome_db)
 
     try:
@@ -92,16 +92,27 @@ WHERE ID = ?;
         conexao.close()
 
 
-def atualizar_despesa(despesa_id: int, desc: str, valor: float, categ: str, data: str, nome_db: str = 'banco.db') -> bool:
-    conexao = conectar_banco(nome_db)
+def atualizar_despesa(despesa_id: int, desc: str = None, valor: float = None, categ: str = None, data: str = None, nome_db: str = 'banco.db') -> bool:
+    campo = []
+    coluna_campo = []
+    dados = {'descricao': desc, 'valor': valor, 'categoria': categ, 'data': data}
+    for coluna, dado in dados.items():
+        if dado is not None:
+           coluna_campo.append(f'{coluna} = ?')
+           campo.append(dado)
 
+    query = ', '.join(coluna_campo)
+
+    if not coluna_campo:
+        return False
+    conexao = conectar_banco(nome_db)
     try:
         cursor = conexao.cursor()
-        cursor.execute('''
+        cursor.execute(f'''
 UPDATE despesas
-SET descricao = ?, valor = ?, categoria = ?, data = ?
+SET {query}
 WHERE id = ?;
-''', (desc, valor, categ, data, despesa_id))
+''', campo + [despesa_id])
         conexao.commit()
         return cursor.rowcount > 0
 

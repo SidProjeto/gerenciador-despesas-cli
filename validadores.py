@@ -60,3 +60,18 @@ def validar_data(data: str, formato_entrada: str = '%d/%m/%Y') -> str:
         raise ValueError('Data invalida. Use o formato DD/MM/AAAA (ex: 01/01/2000)') from e
 
     return data_obj.strftime('%Y-%m-%d')
+
+def validar_id(id: str) -> int:
+    if isinstance(id, bool):
+        raise TypeError('O id deve ser um valor inteiro.')
+    
+    try: 
+        id = int(id)
+
+    except ValueError as e:
+        raise ValueError('Id invalido.') from e
+
+    if id <= 0:
+        raise ValueError('O id não pode ser menor que 1.')
+
+    return id
